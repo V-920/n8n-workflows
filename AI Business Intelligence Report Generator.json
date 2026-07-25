@@ -1,0 +1,329 @@
+{
+  "name": "AI Business Intelligence Report Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        192
+      ],
+      "id": "f0276a27-cfb2-4b20-8691-22b8a7e8d26e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulYkvrnYkv70FeYG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"companyOverview\": \" \",\n  \"industry\": \"\",\n  \"productsServices\": [\n    \"\",\n    \"\",\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"targetCustomers\": \"\",\n  \"businessStrengths\": [\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"weaknesses\": [\n    \"\",\n    \"\"\n  ],\n  \"automationOpportunities\": [\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"recommendedSolutions\": [\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"estimatedROI\": \"\",\n  \"implementationTimeline\": \"\",\n  \"implementationRoadmap\": [\n    \"\",\n    \"\",\n    \"\",\n    \"\"\n  ],\n  \"callToAction\": \"Schedule a discovery call with Kontrolled Automation.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        224
+      ],
+      "id": "9e6f3b51-f0bf-46c4-ba81-2433ee58ae06",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.WebsiteUrl}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        752,
+        0
+      ],
+      "id": "9d8a10c3-d1dc-4e0e-93b7-a03dc8e7b221",
+      "name": "Fetch Website"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e823aa29-9de3-49a1-8991-55d79658ea76",
+              "name": "WebsiteUrl",
+              "value": "={{ $json.Website.startsWith('http')   ? $json.Website   : 'https://' + $json.Website }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        0
+      ],
+      "id": "47468552-7ea5-4d8d-84e0-88097acf7652",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "extractHtmlContent",
+        "extractionValues": {
+          "values": [
+            {
+              "key": "title",
+              "cssSelector": "title"
+            },
+            {
+              "key": "headings",
+              "cssSelector": "h1"
+            },
+            {
+              "key": "paragraphs",
+              "cssSelector": "p"
+            },
+            {
+              "key": "headings2",
+              "cssSelector": "h2"
+            },
+            {
+              "key": "headings3",
+              "cssSelector": "h3"
+            },
+            {
+              "key": "lists",
+              "cssSelector": "li"
+            },
+            {
+              "key": "metaDescription",
+              "cssSelector": "meta[name=\"description\"]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        0
+      ],
+      "id": "f86b9ed6-cbde-423a-b2b6-46397cc7e27c",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"UTF-8\">\n<style>\nbody{\nfont-family:Arial,sans-serif;\npadding:40px;\nbackground:#0f172a;\ncolor:white;\nline-height:1.6;\n}\n\nh1{\ncolor:#38bdf8;\n}\n\nh2{\ncolor:#7dd3fc;\nmargin-top:30px;\nborder-bottom:1px solid #334155;\npadding-bottom:8px;\n}\n\n.card{\nbackground:#1e293b;\npadding:20px;\nborder-radius:12px;\nmargin-bottom:20px;\n}\n\nul{\nmargin-top:10px;\n}\n\nli{\nmargin-bottom:8px;\n}\n\n.download-btn{\n    background: linear-gradient(135deg,#38bdf8,#2563eb);\n    color:white;\n    border:none;\n    padding:16px 34px;\n    border-radius:12px;\n    font-size:18px;\n    font-weight:700;\n    cursor:pointer;\n    transition:all .25s ease;\n    box-shadow:0 10px 25px rgba(37,99,235,.35);\n}\n\n.download-btn:hover{\n    transform:translateY(-3px);\n    box-shadow:0 15px 35px rgba(37,99,235,.55);\n    background:linear-gradient(135deg,#60a5fa,#2563eb);\n}\n\n.download-btn:active{\n    transform:scale(.98);\n}\n\n@media print{\n    .download-btn{\n        display:none;\n    }\n}\n</style>\n</head>\n\n<body>\n\n<h1>Business Analysis Report</h1>\n\n<div class=\"card\">\n<h2>Company Overview</h2>\n<p>{{$json.output.companyOverview}}</p>\n</div>\n\n<div class=\"card\">\n<h2>Industry</h2>\n<p>{{$json.output.industry}}</p>\n</div>\n\n<div class=\"card\">\n<h2>Products & Services</h2>\n<ul>\n{{ $json.output.productsServices.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Target Customers</h2>\n<p>{{$json.output.targetCustomers}}</p>\n</div>\n\n<div class=\"card\">\n<h2>Business Strengths</h2>\n<ul>\n{{ $json.output.businessStrengths.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Weaknesses</h2>\n<ul>\n{{ $json.output.weaknesses.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Automation Opportunities</h2>\n<ul>\n{{ $json.output.automationOpportunities.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Recommended Solutions</h2>\n<ul>\n{{ $json.output.recommendedSolutions.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Estimated ROI</h2>\n<p>{{$json.output.estimatedROI}}</p>\n</div>\n\n<div class=\"card\">\n<h2>Implementation Timeline</h2>\n<p>{{$json.output.implementationTimeline}}</p>\n</div>\n\n<div class=\"card\">\n<h2>Implementation Roadmap</h2>\n<ul>\n{{ $json.output.implementationRoadmap.map(item => `<li>${item}</li>`).join(\"\") }}\n</ul>\n</div>\n\n<div class=\"card\">\n<h2>Call To Action</h2>\n<p>{{$json.output.callToAction}}</p>\n</div>\n<div style=\"text-align:center; margin:40px 0;\">\n    <button onclick=\"window.print()\" class=\"download-btn\">\n        📄 Download PDF\n    </button>\n</div>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        1552,
+        0
+      ],
+      "id": "94302c00-8c8c-42c4-a3b6-fbf990477e2e",
+      "name": "HTML1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e87d5901-c336-4177-b68a-270363eb63b0",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        80,
+        0
+      ],
+      "id": "fe36a574-367c-4fca-ba6d-0481a2adaaf8",
+      "name": "Webhook",
+      "webhookId": "e87d5901-c336-4177-b68a-270363eb63b0"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1776,
+        0
+      ],
+      "id": "8469db31-96d2-4c63-8200-ed3a7ff1ecbb",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ded2811e-925b-4e05-9246-a20a66d5b7b0",
+              "name": "=Website",
+              "value": "={{ $json.body.website }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        0
+      ],
+      "id": "327183af-e527-4f8b-8b11-ebeaae8c6f9e",
+      "name": "Input"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert business consultant and AI automation strategist.\n\nAnalyze the following website content and generate a professional business audit.\n\nIgnore navigation bars, cookie banners, login pages, legal text, and footer links.\n\nExtract only information useful for understanding the business.\n\nWebsite Title:\n{{$json.title}}\n\nHeadings:\n{{$json.headings}}\n\nSecond Headings:\n{{ $json.headings2 }}\n\nThird Headings:\n{{ $json.headings3 }}\nParagraphs:\n{{$json.paragraphs}}\nLists:\n{{ $json.lists }}\nMetaDescription:\n{{ $json.metaDescription }}\n\nYour task is to analyze the business and return ONLY valid JSON matching the required structured output.\n\nGuidelines:\n- Determine what the company does.\n- Identify the industry.\n- List the products or services.\n- Identify the target customers.\n- List the company's strengths.\n- Identify weaknesses or missing opportunities.\n- Suggest practical AI automation opportunities.\n- Recommend AI solutions Kontrolled Automation could implement.\n- Estimate the expected ROI in business terms.\n- Provide a simple implementation roadmap.\n\nBe factual. Do not invent information that is not supported by the website.\n\nReturn your answer ONLY as valid JSON matching the required schema provided by the structured output parser.\n\nDo not include markdown.\nDo not include explanations.\nDo not wrap the JSON in ```json.\nPopulate every field.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "671a68a7-41e5-4915-b55b-fd69731f5be0",
+      "name": "AI Agent"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Website": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Fetch Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "HTML1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2248ea96-b2b3-430a-8210-81bf2fade594",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5e15f706fa2d8d38a52b438a277b025aa0f018e63de4b7be95e5f18573a4b13"
+  },
+  "nodeGroups": [],
+  "id": "WKe4F9iwDbouU6xn",
+  "tags": []
+}
