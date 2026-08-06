@@ -1,0 +1,322 @@
+{
+  "name": "AI Email Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8ad800cc-c878-40ab-93d4-5697e78f5032",
+              "name": "Name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "38dd69e0-8212-4d6b-b070-8e1915a5cbea",
+              "name": "Email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "39bcce9e-6bef-44cc-b677-327e8bbc13db",
+              "name": "Website",
+              "value": "={{ $json.website.startsWith('http') ? $json.website : 'https://' + $json.website }}",
+              "type": "string"
+            },
+            {
+              "id": "887504d8-7d55-4f99-985e-ebb1800269d9",
+              "name": "Goal",
+              "value": "={{ $json.message || \"Not provided\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        656,
+        -96
+      ],
+      "id": "adae7643-1f64-460e-8998-3f6da08bfe09",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        896,
+        128
+      ],
+      "id": "05782c4e-52a2-41ed-a61f-afedbfc73a99",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulYkvrnYkv70FeYG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"companyName\": \"Acme Plumbing\",\n  \"businessDescription\": \"Residential and commercial plumbing services with online booking.\",\n  \"industry\": \"Home Services\",\n  \"automationScore\": 82,\n  \"priority\": \"High\",\n  \"hoursSavedPerMonth\": 35,\n  \"annualSavings\": 18000,\n  \"automationIdeas\": [\n    \"AI Lead Qualification\",\n    \"Appointment Scheduling Automation\",\n    \"Customer Follow-up Automation\",\n    \"Invoice Processing\",\n    \"CRM Integration\"\n  ],\n  \"executiveSummary\": \"The business has multiple manual processes that can be automated to reduce administrative work and improve customer response times.\",\n  \"recommendedServices\": [\n    \"AI Chatbot\",\n    \"Workflow Automation\",\n    \"CRM Automation\"\n  ],\n  \"estimatedImplementationTime\": \"2-4 weeks\",\n  \"confidenceScore\": 94\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1024,
+        128
+      ],
+      "id": "02207dfb-a55b-43ed-8f9a-1bd29310d5d5",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1312,
+        128
+      ],
+      "id": "99609a7a-c38a-449f-a909-d0781ead0de2",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulYkvrnYkv70FeYG",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior AI Automation Consultant.\n\nYour task is to analyze a company's website and identify automation opportunities.\n\nCustomer Details:\nName: {{ $json.Name }}\nEmail: {{ $json.Email }}\nWebsite: {{ $json.Website }}\nBusiness Goal: {{ $json.Goal }}\n\nAnalyze the website and determine:\n\n1. Company Name\n2. What the business does\n3. Industry\n4. Biggest inefficiencies\n5. Best AI automation opportunities\n6. Estimated hours saved per month\n7. Estimated annual savings\n8. Overall automation score (0-100)\n9. Priority (Low, Medium, High)\n10. A short executive summary\n\nBe specific and practical. Only recommend automations that fit this business.",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        880,
+        -96
+      ],
+      "id": "fda45fba-fce4-47ab-9df3-2a20cfc84f34",
+      "name": "Analyzer"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert AI Automation Consultant.\n\nWrite a professional, friendly outreach email based on this business analysis.\n\nRecipient Name:\n{{ $('Edit Fields').item.json.Name }}\n\nRecipient Email:\n{{ $('Edit Fields').item.json.Email }}\n\nWebsite:\n{{ $('Edit Fields').item.json.Website }}\n\nBusiness:\n{{ $json.companyName }}\n\nIndustry:\n{{ $json.industry }}\n\nAutomation Score:\n{{ $json.automationScore }}\n\nExecutive Summary:\n{{ $json.executiveSummary }}\n\nRecommended Services:\n{{ $json.recommendedServices }}\n\nAutomation Ideas:\n{{ $json.automationIdeas }}\n\nRequirements:\n- Keep the email between 120 and 180 words.\n- Personalize it using the business analysis.\n- Do NOT sound salesy.\n- Mention 2–3 automation opportunities.\n- End with a simple call to action asking if they'd like a free consultation.\n- Return ONLY the email body. Do not include a subject line.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1232,
+        -96
+      ],
+      "id": "fa04efb4-26f3-4a89-b65e-c93f8dbc6b2a",
+      "name": "Draft Mail"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Edit Fields').item.json.Email }}",
+        "subject": "=={{ \"Free AI Automation Ideas for \" + $('Analyzer').item.json.companyName }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        -96
+      ],
+      "id": "0929d9d4-a2ca-4d77-b1e1-86ae009cedcd",
+      "name": "Send a message",
+      "webhookId": "a17809b8-5600-496a-a4f3-8747fa21d103",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xjhuiFi2qPR2SekG",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e6163fdc-a37d-4032-bb83-13c4a24e8179",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        208,
+        -96
+      ],
+      "id": "1a5a1dba-e632-44ca-a5dd-89770a9c819b",
+      "name": "Webhook",
+      "webhookId": "e6163fdc-a37d-4032-bb83-13c4a24e8179"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d9a2a88-40cd-468f-aec6-4fa003e617ad",
+              "name": "Website",
+              "value": "={{\n  $json.website.startsWith('http')\n    ? $json.website\n    : 'https://' + $json.website\n}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        -96
+      ],
+      "id": "c9d50614-ec39-4492-ace7-661553d2b8cc",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "=={{\n{\n  success: true,\n  message: \"Your AI Automation Assessment has been generated successfully! Check your email.\",\n  name: $('Edit Fields').item.json.Name,\n  company: $json.companyName,\n  automationScore: $json.automationScore,\n  priority: $json.priority,\n  industry: $json.industry\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1808,
+        -96
+      ],
+      "id": "f87189e1-de67-4a1d-8def-e732dd7984c5",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Analyzer",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Mail",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyzer": {
+      "main": [
+        [
+          {
+            "node": "Draft Mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Mail": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2543cbc9-35f5-4e5b-bf91-514add502c33",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d5e15f706fa2d8d38a52b438a277b025aa0f018e63de4b7be95e5f18573a4b13"
+  },
+  "nodeGroups": [],
+  "id": "fM160KpAcM0Q9ztS",
+  "tags": []
+}
